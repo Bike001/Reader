@@ -1,0 +1,23 @@
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# Build artifacts
+build/
+DerivedData/
+.build/
+
+# Xcode user settings
+xcuserdata/
+*.xcuserstate
+
+# Secrets
+.env
+.env.*
+*.p12
+*.mobileprovision
+
+# macOS
+.DS_Store
