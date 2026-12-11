@@ -39,7 +39,7 @@ struct ReaderScreen: View {
             GeometryReader { geometry in
                 VStack(spacing: 0) {
                     if scanned { Text("This page has no selectable text. You can still read and zoom.").font(.footnote).padding(6) }
-                    PDFCanvas(view: pdf, book: book, startPage: route.page, lookup: load,
+                    PDFCanvas(view: pdf, book: book, startPage: route.page, lookup: load, dismissSelection: close,
                               changedPage: { page, empty in book.page = page; scanned = empty },
                               selectionChanged: { selection = $0 }, failed: { problem = $0 })
                     if selection {
@@ -158,9 +158,16 @@ struct ReaderScreen: View {
     private func close() {
         requestID = UUID()
         request?.cancel()
+        request = nil
         passage = nil
+        result = nil
+        failure = nil
+        saved = false
+        saveWhenReady = false
         expanded = false
+        pdf.clearSelection()
         pdf.highlightedSelections = []
+        selection = false
     }
 
     private func load(_ next: Passage, _ autoSave: Bool) {
