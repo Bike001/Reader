@@ -18,6 +18,7 @@ struct PDFCanvas: UIViewRepresentable {
     let book: Book
     let startPage: Int?
     var lookup: (Passage, Bool) -> Void
+    var dismissSelection: () -> Void
     var changedPage: (Int, Bool) -> Void
     var selectionChanged: (Bool) -> Void
     var failed: (String) -> Void
@@ -85,9 +86,17 @@ struct PDFCanvas: UIViewRepresentable {
 
         @objc func tap(_ gesture: UITapGestureRecognizer) {
             let pdf = owner.view, location = gesture.location(in: owner.view)
-            guard let doc = pdf.document, let page = pdf.page(for: location, nearest: false) else { return }
+            guard let doc = pdf.document, let page = pdf.page(for: location, nearest: false) else {
+                owner.dismissSelection()
+                return
+            }
             let point = pdf.convert(location, to: page)
-            guard let hit = PDFText.word(on: page, at: point) else { return }
+            guard let hit = PDFText.word(on: page, at: point) else {
+                owner.dismissSelection()
+                return
+            }
+            pdf.clearSelection()
+            owner.selectionChanged(false)
             hit.selection.color = UIColor(red: 0.96, green: 0.85, blue: 0.54, alpha: 0.65)
             pdf.highlightedSelections = [hit.selection]
             owner.lookup(Passage(kind: .word, text: hit.word, context: hit.context, page: doc.index(for: page) + 1), false)
